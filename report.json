@@ -1,0 +1,18 @@
+{
+  "A": {
+    "completed": 2,
+    "open_cycle": false,
+    "median_s": 30.0,
+    "p95_s": 40.0,
+    "over_target": 1,
+    "excess_s": 10.0
+  },
+  "B": {
+    "completed": 1,
+    "open_cycle": true,
+    "median_s": 30.0,
+    "p95_s": 30.0,
+    "over_target": 0,
+    "excess_s": 0
+  }
+}
