@@ -27,3 +27,14 @@ class Cycles(unittest.TestCase):
     def test_target(self):
         with self.assertRaises(ValueError):
             analyze(self.rows, 0)
+
+
+class AdditionalCoverage(unittest.TestCase):
+    def test_override(self):
+        with open("example.csv") as f:
+            report = analyze(f, 30, {"A":45, "B":20})
+        self.assertEqual([v["excess_s"] for v in report.values()], [0,10])
+
+    def test_unknown(self):
+        with open("example.csv") as f, self.assertRaises(ValueError):
+            analyze(f, 30, {"C":20})

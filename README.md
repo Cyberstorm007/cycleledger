@@ -28,3 +28,8 @@ P95 uses the nearest-rank method. Excess sums only positive differences above ta
 ## Contributions
 
 Open an issue with a minimal synthetic input, command and expected result. For code changes, add a regression test and run the example and test suite above. Preserve existing author credits.
+
+
+## Different machines, different targets
+
+Run `python3 cycleledger.py example.csv --target 30 --targets '{"A":45,"B":20}'`. A has no late completions and B exceeds its target by 10 seconds. Unspecified machines use the default target. Unknown machine names raise an error to catch mistakes.

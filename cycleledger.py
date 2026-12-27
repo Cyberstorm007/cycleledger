@@ -8,7 +8,7 @@ from math import ceil, isfinite
 from statistics import median
 
 
-def analyze(stream, target):
+def analyze(stream, target, targets=None):
     if not isfinite(target) or target <= 0:
         raise ValueError("target seconds must be positive")
     data = csv.reader(stream, strict=True)
@@ -34,14 +34,20 @@ def analyze(stream, target):
             raise ValueError(f"invalid event sequence at line {data.line_num}")
     if not cycles:
         raise ValueError("empty event file")
+    targets = {} if targets is None else targets
+    if not isinstance(targets, dict) or targets.keys() - cycles.keys():
+        raise ValueError("expected a JSON object with known machine names")
+    if any(type(v) not in (int, float) or not isfinite(v) or v <= 0 for v in targets.values()):
+        raise ValueError("invalid machine target")
     report = {}
     for machine, times in sorted(cycles.items()):
+        goal = targets.get(machine, target)
         n = len(times)
         report[machine] = dict(completed=n, open_cycle=machine in starts,
                                median_s=median(times) if n else None,
                                p95_s=sorted(times)[ceil(0.95*n)-1] if n else None,
-                               over_target=sum(t > target for t in times),
-                               excess_s=sum(max(0, t-target) for t in times))
+                               over_target=sum(t > goal for t in times),
+                               excess_s=sum(max(0, t-goal) for t in times))
     return report
 
 
@@ -49,9 +55,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file")
     parser.add_argument("--target", type=float, required=True)
+    parser.add_argument("--targets", help="JSON object mapping machines to target seconds")
     args = parser.parse_args()
     try:
         with open(args.file, encoding="utf-8-sig", newline="") as stream:
-            print(json.dumps(analyze(stream, args.target), indent=2))
-    except (ValueError, csv.Error, OSError) as error:
+            print(json.dumps(analyze(stream, args.target, json.loads(args.targets) if args.targets else None), indent=2))
+    except (ValueError, OverflowError, csv.Error, OSError) as error:
         parser.error(str(error))
